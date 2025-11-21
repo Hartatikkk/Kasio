@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#A6B1E1">
+    <title>Kasio - Aplikasi Keuangan UMKM</title>
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome 7 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Anime.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    
+    <link rel="manifest" href="#" id="manifest-placeholder">
+    
+    <style>
+        :root {
+            --primary: #A6B1E1;
+            --secondary: #DCD6F7;
+            --light: #F4EEFF;
+            --dark: #424874;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--light) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            padding-bottom: 80px;
+            background-image: url(assets/bg.jpeg);
+        }
+        
+        .app-header {
+            background: none;
+            color: black;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .app-header h1 {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 0;
+        }
+        
+        .container-custom {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+
+        }
+        
+        .menu-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .menu-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .menu-card i {
+            font-size: 40px;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .menu-card h3 {
+            color: var(--dark);
+            font-size: 18px;
+            margin: 10px 0 5px 0;
+        }
+        
+        .menu-card p {
+            color: #666;
+            font-size: 14px;
+            margin: 0;
+        }
+        
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 24px;
+            font-size: 16px;
+        }
+        
+        .btn-primary:hover {
+            background: var(--dark);
+        }
+        
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid var(--secondary);
+            padding: 12px;
+            font-size: 16px;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.2rem rgba(166, 177, 225, 0.25);
+        }
+        
+        .list-item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .list-item.overdue {
+            border-left: 5px solid #dc3545;
+        }
+        
+        .list-item.warning {
+            border-left: 5px solid #ffc107;
+        }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 1000;
+        }
+        
+        .nav-item {
+            text-align: center;
+            flex: 1;
+            color: var(--dark);
+            text-decoration: none;
+            padding: 5px;
+        }
+        
+        .nav-item i {
+            font-size: 24px;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .nav-item span {
+            font-size: 12px;
+        }
+        
+        .nav-item.active {
+            color: var(--primary);
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card h4 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .stat-card .amount {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--dark);
+        }
+        
+        .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            position: absolute;
+            left: 20px;
+            top: 20px;
+        }
+        
+        .badge-custom {
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="app-header">
+        <button class="back-btn" id="backBtn" style="display: none;">
+            <i class="fas fa-arrow-left"></i>
+        </button>
+        <h1 id="headerTitle">Kasio</h1>
+        <p id="headerSubtitle" style="margin: 5px 0 0 0; font-size: 14px;">Kelola Keuangan Usaha Anda</p>
+    </div>
+
+    <!-- Halaman Beranda -->
+    <div id="homePage" class="page active">
+        <div class="container-custom">
+            <div class="row">
+                <div class="col-6 mb-3">
+                    <div class="menu-card text-center" onclick="navigateTo('incomePage')">
+                        <i class="fas fa-arrow-down"></i>
+                        <h3>Pemasukan</h3>
+                        <p>Catat penjualan</p>
+                    </div>
+                </div>
+                <div class="col-6 mb-3">
+                    <div class="menu-card text-center" onclick="navigateTo('expensePage')">
+                        <i class="fas fa-arrow-up"></i>
+                        <h3>Pengeluaran</h3>
+                        <p>Catat belanja</p>
+                    </div>
+                </div>
+                <div class="col-6 mb-3">
+                    <div class="menu-card text-center" onclick="navigateTo('debtPage')">
+                        <i class="fas fa-user-clock"></i>
+                        <h3>Hutang Pelanggan</h3>
+                        <p>Kelola piutang</p>
+                    </div>
+                </div>
+                <div class="col-6 mb-3">
+                    <div class="menu-card text-center" onclick="navigateTo('payablePage')">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <h3>Hutang Toko</h3>
+                        <p>Hutang ke supplier</p>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="menu-card text-center" onclick="navigateTo('reportPage')">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>Laporan Keuangan</h3>
+                        <p>Lihat laporan lengkap</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Halaman Pemasukan -->
+    <div id="incomePage" class="page">
+        <div class="container-custom">
+            <div class="stat-card">
+                <h4>Total Pemasukan Hari Ini</h4>
+                <div class="amount text-success" id="todayIncome">Rp 0</div>
+            </div>
+            <button class="btn btn-primary w-100 mb-3" onclick="showForm('incomeForm')">
+                <i class="fas fa-plus"></i> Tambah Pemasukan
+            </button>
+            <div id="incomeList"></div>
+        </div>
+    </div>
+
+    <!-- Halaman Pengeluaran -->
+    <div id="expensePage" class="page">
+        <div class="container-custom">
+            <div class="stat-card">
+                <h4>Total Pengeluaran Hari Ini</h4>
+                <div class="amount text-danger" id="todayExpense">Rp 0</div>
+            </div>
+            <button class="btn btn-primary w-100 mb-3" onclick="showForm('expenseForm')">
+                <i class="fas fa-plus"></i> Tambah Pengeluaran
+            </button>
+            <div id="expenseList"></div>
+        </div>
+    </div>
+
+    <!-- Halaman Hutang Pelanggan -->
+    <div id="debtPage" class="page">
+        <div class="container-custom">
+            <div class="stat-card">
+                <h4>Total Hutang Pelanggan</h4>
+                <div class="amount text-warning" id="totalDebt">Rp 0</div>
+            </div>
+            <button class="btn btn-primary w-100 mb-3" onclick="showForm('debtForm')">
+                <i class="fas fa-plus"></i> Tambah Hutang
+            </button>
+            <div id="debtList"></div>
+        </div>
+    </div>
+
+    <!-- Halaman Hutang Toko -->
+    <div id="payablePage" class="page">
+        <div class="container-custom">
+            <div class="stat-card">
+                <h4>Total Hutang ke Supplier</h4>
+                <div class="amount text-danger" id="totalPayable">Rp 0</div>
+            </div>
+            <button class="btn btn-primary w-100 mb-3" onclick="showForm('payableForm')">
+                <i class="fas fa-plus"></i> Tambah Hutang Supplier
+            </button>
+            <div id="payableList"></div>
+        </div>
+    </div>
+
+    <!-- Halaman Laporan -->
+    <div id="reportPage" class="page">
+        <div class="container-custom">
+            <div class="row mb-3">
+                <div class="col-6">
+                    <div class="stat-card">
+                        <h4>Total Pemasukan</h4>
+                        <div class="amount text-success" id="reportIncome">Rp 0</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="stat-card">
+                        <h4>Total Pengeluaran</h4>
+                        <div class="amount text-danger" id="reportExpense">Rp 0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <h4>Laba Bersih</h4>
+                <div class="amount" id="reportProfit">Rp 0</div>
+            </div>
+            <div class="stat-card">
+                <h4>Filter Periode</h4>
+                <select class="form-select" id="reportPeriod" onchange="updateReport()">
+                    <option value="today">Hari Ini</option>
+                    <option value="week">Minggu Ini</option>
+                    <option value="month">Bulan Ini</option>
+                    <option value="all">Semua</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Form -->
+    <div class="modal fade" id="formModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content" style="border-radius: 15px;">
+                <div class="modal-header" style="background: var(--primary); color: white; border-radius: 15px 15px 0 0;">
+                    <h5 class="modal-title" id="formModalTitle">Form</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Form Pemasukan -->
+                    <form id="incomeForm" style="display: none;" onsubmit="saveIncome(event)">
+                        <div class="mb-3">
+                            <label class="form-label">Nominal (Rp)</label>
+                            <input type="number" class="form-control" name="amount" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Kategori</label>
+                            <select class="form-select" name="category" required>
+                                <option value="makanan">Makanan</option>
+                                <option value="minuman">Minuman</option>
+                                <option value="pakaian">Pakaian</option>
+                                <option value="jasa">Jasa</option>
+                                <option value="lainnya">Lainnya</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tanggal</label>
+                            <input type="date" class="form-control" name="date" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Catatan</label>
+                            <textarea class="form-control" name="notes" rows="3"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Simpan</button>
+                    </form>
+
+                    <!-- Form Pengeluaran -->
+                    <form id="expenseForm" style="display: none;" onsubmit="saveExpense(event)">
+                        <div class="mb-3">
+                            <label class="form-label">Nominal (Rp)</label>
+                            <input type="number" class="form-control" name="amount" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Jenis Pengeluaran</label>
+                            <select class="form-select" name="category" required>
+                                <option value="bahan">Bahan Baku</option>
+                                <option value="operasional">Operasional</option>
+                                <option value="transport">Transport</option>
+                                <option value="gaji">Gaji</option>
+                                <option value="lainnya">Lainnya</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tanggal</label>
+                            <input type="date" class="form-control" name="date" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Catatan</label>
+                            <textarea class="form-control" name="notes" rows="3"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Simpan</button>
+                    </form>
+
+                    <!-- Form Hutang Pelanggan -->
+                    <form id="debtForm" style="display: none;" onsubmit="saveDebt(event)">
+                        <div class="mb-3">
+                            <label class="form-label">Nama Pelanggan</label>
+                            <input type="text" class="form-control" name="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nominal Hutang (Rp)</label>
+                            <input type="number" class="form-control" name="amount" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tanggal Transaksi</label>
+                            <input type="date" class="form-control" name="date" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tanggal Jatuh Tempo</label>
+                            <input type="date" class="form-control" name="dueDate" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Catatan</label>
+                            <textarea class="form-control" name="notes" rows="3"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Simpan</button>
+                    </form>
+
+                    <!-- Form Hutang Supplier -->
+                    <form id="payableForm" style="display: none;" onsubmit="savePayable(event)">
+                        <div class="mb-3">
+                            <label class="form-label">Nama Supplier</label>
+                            <input type="text" class="form-control" name="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nominal Hutang (Rp)</label>
+                            <input type="number" class="form-control" name="amount" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tanggal Jatuh Tempo</label>
+                            <input type="date" class="form-control" name="dueDate" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Catatan</label>
+                            <textarea class="form-control" name="notes" rows="3"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Simpan</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <a href="#" class="nav-item active" onclick="navigateTo('homePage', this)">
+            <i class="fas fa-home"></i>
+            <span>Beranda</span>
+        </a>
+        <a href="#" class="nav-item" onclick="navigateTo('incomePage', this)">
+            <i class="fas fa-arrow-down"></i>
+            <span>Masuk</span>
+        </a>
+        <a href="#" class="nav-item" onclick="navigateTo('expensePage', this)">
+            <i class="fas fa-arrow-up"></i>
+            <span>Keluar</span>
+        </a>
+        <a href="#" class="nav-item" onclick="navigateTo('reportPage', this)">
+            <i class="fas fa-chart-bar"></i>
+            <span>Laporan</span>
+        </a>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Data Storage
+        let incomeData = [];
+        let expenseData = [];
+        let debtData = [];
+        let payableData = [];
+
+        // Load data from localStorage
+        function loadData() {
+            incomeData = JSON.parse(localStorage.getItem('incomeData')) || [];
+            expenseData = JSON.parse(localStorage.getItem('expenseData')) || [];
+            debtData = JSON.parse(localStorage.getItem('debtData')) || [];
+            payableData = JSON.parse(localStorage.getItem('payableData')) || [];
+            
+            updateAllDisplays();
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('incomeData', JSON.stringify(incomeData));
+            localStorage.setItem('expenseData', JSON.stringify(expenseData));
+            localStorage.setItem('debtData', JSON.stringify(debtData));
+            localStorage.setItem('payableData', JSON.stringify(payableData));
+        }
+
+        // Format currency
+        function formatCurrency(amount) {
+            return 'Rp ' + parseInt(amount).toLocaleString('id-ID');
+        }
+
+        // Navigation
+        function navigateTo(pageId, navItem) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            
+            if (navItem) {
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                navItem.classList.add('active');
+            }
+            
+            // Update header
+            const titles = {
+                'homePage': 'Kasio',
+                'incomePage': 'Pemasukan',
+                'expensePage': 'Pengeluaran',
+                'debtPage': 'Hutang Pelanggan',
+                'payablePage': 'Hutang Toko',
+                'reportPage': 'Laporan Keuangan'
+            };
+            
+            document.getElementById('headerTitle').textContent = titles[pageId];
+            document.getElementById('headerSubtitle').style.display = pageId === 'homePage' ? 'block' : 'none';
+            document.getElementById('backBtn').style.display = pageId === 'homePage' ? 'none' : 'block';
+            
+            // Animate page transition
+            anime({
+                targets: '.page.active',
+                opacity: [0, 1],
+                translateY: [20, 0],
+                duration: 500,
+                easing: 'easeOutQuad'
+            });
+            
+            updateAllDisplays();
+        }
+
+        // Back button
+        document.getElementById('backBtn').addEventListener('click', () => {
+            navigateTo('homePage');
+            document.querySelector('.nav-item').classList.add('active');
+        });
+
+        // Show form modal
+        function showForm(formId) {
+            document.querySelectorAll('.modal form').forEach(f => f.style.display = 'none');
+            document.getElementById(formId).style.display = 'block';
+            
+            const titles = {
+                'incomeForm': 'Tambah Pemasukan',
+                'expenseForm': 'Tambah Pengeluaran',
+                'debtForm': 'Tambah Hutang Pelanggan',
+                'payableForm': 'Tambah Hutang Supplier'
+            };
+            
+            document.getElementById('formModalTitle').textContent = titles[formId];
+            
+            // Set default date to today
+            document.querySelectorAll(`#${formId} input[type="date"]`).forEach(input => {
+                if (!input.value) input.value = new Date().toISOString().split('T')[0];
+            });
+            
+            const modal = new bootstrap.Modal(document.getElementById('formModal'));
+            modal.show();
+        }
+
+        // Save Income
+        function saveIncome(e) {
+            e.preventDefault();
+            const form = e.target;
+            const data = {
+                id: Date.now(),
+                amount: form.amount.value,
+                category: form.category.value,
+                date: form.date.value,
+                notes: form.notes.value
+            };
+            
+            incomeData.push(data);
+            saveData();
+            form.reset();
+            bootstrap.Modal.getInstance(document.getElementById('formModal')).hide();
+            updateAllDisplays();
+            
+            anime({
+                targets: '.list-item',
+                scale: [0.8, 1],
+                opacity: [0, 1],
+                duration: 500,
+                delay: anime.stagger(100)
+            });
+        }
+
+        // Save Expense
+        function saveExpense(e) {
+            e.preventDefault();
+            const form = e.target;
+            const data = {
+                id: Date.now(),
+                amount: form.amount.value,
+                category: form.category.value,
+                date: form.date.value,
+                notes: form.notes.value
+            };
+            
+            expenseData.push(data);
+            saveData();
+            form.reset();
+            bootstrap.Modal.getInstance(document.getElementById('formModal')).hide();
+            updateAllDisplays();
+        }
+
+        // Save Debt
+        function saveDebt(e) {
+            e.preventDefault();
+            const form = e.target;
+            const data = {
+                id: Date.now(),
+                name: form.name.value,
+                amount: form.amount.value,
+                date: form.date.value,
+                dueDate: form.dueDate.value,
+                notes: form.notes.value,
+                paid: false
+            };
+            
+            debtData.push(data);
+            saveData();
+            form.reset();
+            bootstrap.Modal.getInstance(document.getElementById('formModal')).hide();
+            updateAllDisplays();
+        }
+
+        // Save Payable
+        function savePayable(e) {
+            e.preventDefault();
+            const form = e.target;
+            const data = {
+                id: Date.now(),
+                name: form.name.value,
+                amount: form.amount.value,
+                dueDate: form.dueDate.value,
+                notes: form.notes.value,
+                paid: false
+            };
+            
+            payableData.push(data);
+            saveData();
+            form.reset();
+            bootstrap.Modal.getInstance(document.getElementById('formModal')).hide();
+            updateAllDisplays();
+        }
+
+        // Update displays
+        function updateAllDisplays() {
+            updateIncomeDisplay();
+            updateExpenseDisplay();
+            updateDebtDisplay();
+            updatePayableDisplay();
+            updateReport();
+        }
+
+        function updateIncomeDisplay() {
+            const today = new Date().toISOString().split('T')[0];
+            const todayIncome = incomeData.filter(i => i.date === today).reduce((sum, i) => sum + parseFloat(i.amount), 0);
+            document.getElementById('todayIncome').textContent = formatCurrency(todayIncome);
+            
+            const list = document.getElementById('incomeList');
+            list.innerHTML = incomeData.length ? '' : '<p class="text-center text-muted">Belum ada data pemasukan</p>';
+            
+            incomeData.slice().reverse().forEach(item => {
+                list.innerHTML += `
+                    <div class="list-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">${item.category}</h6>
+                                <small class="text-muted">${new Date(item.date).toLocaleDateString('id-ID')}</small>
+                                ${item.notes ? `<p class="mb-0 mt-1"><small>${item.notes}</small></p>` : ''}
+                            </div>
+                            <div class="text-end">
+                                <h5 class="text-success mb-0">${formatCurrency(item.amount)}</h5>
+                                <button class="btn btn-sm btn-danger mt-1" onclick="deleteIncome(${item.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function updateExpenseDisplay() {
+            const today = new Date().toISOString().split('T')[0];
+            const todayExpense = expenseData.filter(e => e.date === today).reduce((sum, e) => sum + parseFloat(e.amount), 0);
+            document.getElementById('todayExpense').textContent = formatCurrency(todayExpense);
+            
+            const list = document.getElementById('expenseList');
+            list.innerHTML = expenseData.length ? '' : '<p class="text-center text-muted">Belum ada data pengeluaran</p>';
+            
+            expenseData.slice().reverse().forEach(item => {
+                list.innerHTML += `
+                    <div class="list-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">${item.category}</h6>
+                                <small class="text-muted">${new Date(item.date).toLocaleDateString('id-ID')}</small>
+                                ${item.notes ? `<p class="mb-0 mt-1"><small>${item.notes}</small></p>` : ''}
+                            </div>
+                            <div class="text-end">
+                                <h5 class="text-danger mb-0">${formatCurrency(item.amount)}</h5>
+                                <button class="btn btn-sm btn-danger mt-1" onclick="deleteExpense(${item.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function updateDebtDisplay() {
+            const total = debtData.filter(d => !d.paid).reduce((sum, d) => sum + parseFloat(d.amount), 0);
+            document.getElementById('totalDebt').textContent = formatCurrency(total);
+            
+            const list = document.getElementById('debtList');
+            list.innerHTML = debtData.length ? '' : '<p class="text-center text-muted">Belum ada data hutang pelanggan</p>';
+            
+            debtData.filter(d => !d.paid).forEach(item => {
+                const dueDate = new Date(item.dueDate);
+                const today = new Date();
+                const daysLeft = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
+                
+                let statusClass = '';
+                let statusText = '';
+                
+                if (daysLeft < 0) {
+                    statusClass = 'overdue';
+                    statusText = `<span class="badge bg-danger">Lewat ${Math.abs(daysLeft)} hari</span>`;
+                } else if (daysLeft <= 3) {
+                    statusClass = 'warning';
+                    statusText = `<span class="badge bg-warning text-dark">Jatuh tempo ${daysLeft} hari lagi</span>`;
+                } else {
+                    statusText = `<span class="badge bg-success">${daysLeft} hari lagi</span>`;
+                }
+                
+                list.innerHTML += `
+                    <div class="list-item ${statusClass}">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <h6 class="mb-1"><i class="fas fa-user"></i> ${item.name}</h6>
+                                <small class="text-muted">Jatuh tempo: ${new Date(item.dueDate).toLocaleDateString('id-ID')}</small>
+                                ${item.notes ? `<p class="mb-0 mt-1"><small>${item.notes}</small></p>` : ''}
+                            </div>
+                            <div class="text-end">
+                                <h5 class="text-warning mb-1">${formatCurrency(item.amount)}</h5>
+                                ${statusText}
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-success flex-fill" onclick="markPaid('debt', ${item.id})">
+                                <i class="fas fa-check"></i> Lunas
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteDebt(${item.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function updatePayableDisplay() {
+            const total = payableData.filter(p => !p.paid).reduce((sum, p) => sum + parseFloat(p.amount), 0);
+            document.getElementById('totalPayable').textContent = formatCurrency(total);
+            
+            const list = document.getElementById('payableList');
+            list.innerHTML = payableData.length ? '' : '<p class="text-center text-muted">Belum ada data hutang supplier</p>';
+            
+            payableData.filter(p => !p.paid).forEach(item => {
+                const dueDate = new Date(item.dueDate);
+                const today = new Date();
+                const daysLeft = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
+                
+                let statusClass = '';
+                let statusText = '';
+                
+                if (daysLeft < 0) {
+                    statusClass = 'overdue';
+                    statusText = `<span class="badge bg-danger">Lewat ${Math.abs(daysLeft)} hari</span>`;
+                } else if (daysLeft <= 3) {
+                    statusClass = 'warning';
+                    statusText = `<span class="badge bg-warning text-dark">Jatuh tempo ${daysLeft} hari lagi</span>`;
+                } else {
+                    statusText = `<span class="badge bg-success">${daysLeft} hari lagi</span>`;
+                }
+                
+                list.innerHTML += `
+                    <div class="list-item ${statusClass}">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <h6 class="mb-1"><i class="fas fa-store"></i> ${item.name}</h6>
+                                <small class="text-muted">Jatuh tempo: ${new Date(item.dueDate).toLocaleDateString('id-ID')}</small>
+                                ${item.notes ? `<p class="mb-0 mt-1"><small>${item.notes}</small></p>` : ''}
+                            </div>
+                            <div class="text-end">
+                                <h5 class="text-danger mb-1">${formatCurrency(item.amount)}</h5>
+                                ${statusText}
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-success flex-fill" onclick="markPaid('payable', ${item.id})">
+                                <i class="fas fa-check"></i> Lunas
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deletePayable(${item.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function updateReport() {
+            const period = document.getElementById('reportPeriod').value;
+            const today = new Date();
+            let filteredIncome = incomeData;
+            let filteredExpense = expenseData;
+            
+            if (period === 'today') {
+                const todayStr = today.toISOString().split('T')[0];
+                filteredIncome = incomeData.filter(i => i.date === todayStr);
+                filteredExpense = expenseData.filter(e => e.date === todayStr);
+            } else if (period === 'week') {
+                const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+                filteredIncome = incomeData.filter(i => new Date(i.date) >= weekAgo);
+                filteredExpense = expenseData.filter(e => new Date(e.date) >= weekAgo);
+            } else if (period === 'month') {
+                const monthAgo = new Date(today.getFullYear(), today.getMonth(), 1);
+                filteredIncome = incomeData.filter(i => new Date(i.date) >= monthAgo);
+                filteredExpense = expenseData.filter(e => new Date(e.date) >= monthAgo);
+            }
+            
+            const totalIncome = filteredIncome.reduce((sum, i) => sum + parseFloat(i.amount), 0);
+            const totalExpense = filteredExpense.reduce((sum, e) => sum + parseFloat(e.amount), 0);
+            const profit = totalIncome - totalExpense;
+            
+            document.getElementById('reportIncome').textContent = formatCurrency(totalIncome);
+            document.getElementById('reportExpense').textContent = formatCurrency(totalExpense);
+            document.getElementById('reportProfit').textContent = formatCurrency(profit);
+            document.getElementById('reportProfit').className = profit >= 0 ? 'amount text-success' : 'amount text-danger';
+        }
+
+        // Delete functions
+        function deleteIncome(id) {
+            if (confirm('Hapus data pemasukan ini?')) {
+                incomeData = incomeData.filter(i => i.id !== id);
+                saveData();
+                updateAllDisplays();
+            }
+        }
+
+        function deleteExpense(id) {
+            if (confirm('Hapus data pengeluaran ini?')) {
+                expenseData = expenseData.filter(e => e.id !== id);
+                saveData();
+                updateAllDisplays();
+            }
+        }
+
+        function deleteDebt(id) {
+            if (confirm('Hapus data hutang ini?')) {
+                debtData = debtData.filter(d => d.id !== id);
+                saveData();
+                updateAllDisplays();
+            }
+        }
+
+        function deletePayable(id) {
+            if (confirm('Hapus data hutang supplier ini?')) {
+                payableData = payableData.filter(p => p.id !== id);
+                saveData();
+                updateAllDisplays();
+            }
+        }
+
+        // Mark as paid
+        function markPaid(type, id) {
+            if (type === 'debt') {
+                const item = debtData.find(d => d.id === id);
+                if (item) item.paid = true;
+            } else if (type === 'payable') {
+                const item = payableData.find(p => p.id === id);
+                if (item) item.paid = true;
+            }
+            saveData();
+            updateAllDisplays();
+        }
+
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                const swCode = `
+                    const CACHE_NAME = 'kasio-v1';
+                    const urlsToCache = ['/'];
+                    
+                    self.addEventListener('install', event => {
+                        event.waitUntil(
+                            caches.open(CACHE_NAME)
+                                .then(cache => cache.addAll(urlsToCache))
+                        );
+                    });
+                    
+                    self.addEventListener('fetch', event => {
+                        event.respondWith(
+                            caches.match(event.request)
+                                .then(response => response || fetch(event.request))
+                        );
+                    });
+                `;
+                
+                const blob = new Blob([swCode], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(blob);
+                
+                navigator.serviceWorker.register(swUrl)
+                    .then(reg => console.log('Service Worker registered'))
+                    .catch(err => console.log('Service Worker registration failed'));
+            });
+        }
+
+        // Create manifest dynamically
+        const manifest = {
+            name: 'Kasio - Aplikasi Keuangan UMKM',
+            short_name: 'Kasio',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#F4EEFF',
+            theme_color: '#A6B1E1',
+            description: 'Aplikasi manajemen keuangan untuk pedagang UMKM',
+            icons: [
+                {
+                    src: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="%23A6B1E1" width="100" height="100" rx="20"/><text x="50" y="65" font-size="50" text-anchor="middle" fill="white" font-family="Arial">K</text></svg>',
+                    sizes: '192x192',
+                    type: 'image/svg+xml'
+                }
+            ]
+        };
+        
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const manifestURL = URL.createObjectURL(manifestBlob);
+        document.getElementById('manifest-placeholder').setAttribute('href', manifestURL);
+
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            loadData();
+            
+            // Animate menu cards on load
+            anime({
+                targets: '.menu-card',
+                scale: [0.8, 1],
+                opacity: [0, 1],
+                duration: 800,
+                delay: anime.stagger(100),
+                easing: 'easeOutElastic(1, .8)'
+            });
+        });
+
+        // Prevent accidental navigation
+        window.addEventListener('beforeunload', (e) => {
+            saveData();
+        });
+    </script>
+</body>
+</html>
